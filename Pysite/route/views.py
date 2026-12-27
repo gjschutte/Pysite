@@ -11,7 +11,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum
+from django.db.models import Max, Sum
 
 from .models import Route, Type, Province, RouteComment, RoutePhoto
 from route.forms import CreateRouteForm, AddImageForm, CreateRouteCommentForm
@@ -43,12 +43,14 @@ def index(request):
     # Select the total distance walked
     tot_distance = Route.objects.aggregate(Sum('length'))
 
-    # Select latest 3 routes
-    latest = RouteComment.objects.all().order_by('-date')[:3]
+    # Select the 3 most recently hiked routes
+    latest = Route.objects.filter(routecomment__isnull=False).annotate(
+        last_hike=Max('routecomment__date')).order_by('-last_hike')[:3]
     latest_routes = get_route_info(latest)
 
     # Select 3 routes with the highest score
-    highest = RouteComment.objects.annotate().order_by('-score')[:3]
+    highest = Route.objects.filter(routecomment__isnull=False).annotate(
+        top_score=Max('routecomment__score')).order_by('-top_score')[:3]
     highest_routes = get_route_info(highest)
 
     context = {
@@ -105,6 +107,10 @@ class RouteDetailView(generic.DetailView):
 
         gpxfile = self.object.gpx
 
+        # The gpx-file is optional: without it, show the page without a map
+        if not gpxfile:
+            return context
+
         filename = os.path.join(settings.MEDIA_ROOT, gpxfile.name)
         f = open(filename, 'r')
         gpx = gpxpy.parse(f)
@@ -115,6 +121,10 @@ class RouteDetailView(generic.DetailView):
             for segment in track.segments:
                 for point in segment.points:
                     points.append(tuple([point.latitude, point.longitude]))
+
+        # A gpx-file without track points can't be drawn either
+        if not points:
+            return context
 
         ave_lat = sum(p[0] for p in points)/len(points)
         ave_lon = sum(p[1] for p in points)/len(points)
@@ -145,6 +155,7 @@ class RouteDetailView(generic.DetailView):
 
         return context
 
+@login_required
 def CreateRoute(request):
     new_route = None
 
@@ -162,7 +173,7 @@ def CreateRoute(request):
             new_route.save()
 
             # Redirect to a new URL
-            return HttpResponseRedirect(reverse('routes') )
+            return HttpResponseRedirect(new_route.get_absolute_url())
 
     # If this is a get (or any other method) create the default form.
     else:
@@ -212,6 +223,7 @@ def CreateRouteComment(request, pk):
     return render(request, 'route/routecomment_form.html', context)
 
 
+@login_required
 def AddImage(request, pk):
     route = get_object_or_404(Route, pk=pk)
     new_routephoto = None

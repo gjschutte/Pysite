@@ -2,7 +2,7 @@
 
 {% block header %}
 
-{{ map.header.render|safe }}
+{% if map %}{{ map.header.render|safe }}{% endif %}
 
 {% endblock %}
 
@@ -13,10 +13,14 @@
     <p><strong>Length:</strong> {{ route.length }} km</p>
     <p><strong>Type:</strong> {{ route.type }}</p>
     <p><strong>Province:</strong> {{ route.province }}</p>
-    <p> {{ map.html.render|safe }} </p>
-    <script>
-        {{ map.script.render|safe }}
-    </script>
+    {% if map %}
+        <p> {{ map.html.render|safe }} </p>
+        <script>
+            {{ map.script.render|safe }}
+        </script>
+    {% else %}
+        <p>No map available for this route</p>
+    {% endif %}
 
     {% for comm in route.routecomment_set.all %}
         <hr>

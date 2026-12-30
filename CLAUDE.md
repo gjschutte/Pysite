@@ -8,16 +8,16 @@ Example Django 4.2 site for logging hiking routes: routes with optional GPX trac
 
 ## Commands
 
-The virtualenv is `.venv` at the repo root; `manage.py` is one level down in `Pysite/`. From the repo root:
+Dependencies are managed with uv (`pyproject.toml` and `uv.lock` at the repo root); `manage.py` is one level down in `Pysite/`. From the repo root:
 
 ```bash
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync                         # create/update .venv from uv.lock
+uv add <package>                # add a dependency
 cd Pysite                       # all manage.py commands run from here
-python manage.py migrate
-python manage.py runserver
-python manage.py test           # all tests
-python manage.py test route.tests.RouteTests.test_create_route   # single test
+uv run python manage.py migrate
+uv run python manage.py runserver
+uv run python manage.py test    # all tests
+uv run python manage.py test route.tests.RouteTests.test_create_route   # single test
 ```
 
 No linter or formatter is configured.

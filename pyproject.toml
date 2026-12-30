@@ -1,0 +1,13 @@
+[project]
+name = "pysite"
+version = "0.1.0"
+description = "Example project with Python and Django"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "django>=4.2,<5.0",
+    "django-widget-tweaks>=1.5.1",
+    "folium>=1.0.0",
+    "gpxpy>=1.6.2",
+    "pillow>=13.0.0",
+]

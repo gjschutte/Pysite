@@ -92,6 +92,19 @@ class RouteTests(TestCase):
         self.assertRedirects(response, route.get_absolute_url())
         self.assertEqual(RoutePhoto.objects.get().author, self.user)
 
+    def test_photos_created_resized_and_ordered(self):
+        route = self.make_route('A')
+        for comment in ('B', 'A'):
+            image = io.BytesIO()
+            Image.new('RGB', (800, 1400)).save(image, 'JPEG')
+            RoutePhoto.objects.create(
+                route=route, author=self.user, comment=comment,
+                image=SimpleUploadedFile('a.jpg', image.getvalue()))
+        photos = list(route.routephoto_set.all())
+        self.assertEqual([p.comment for p in photos], ['A', 'B'])
+        with Image.open(photos[0].image.path) as img:
+            self.assertEqual(img.size, (400, 700))
+
     def test_forms_require_login(self):
         route = self.make_route('A')
         for url in (reverse('route-create'), reverse('add-image', args=[route.pk])):

@@ -35,6 +35,6 @@ No linter or formatter is configured.
 
 ## Gotchas
 
-- `RoutePhoto.save()` accepts no arguments, so `RoutePhoto.objects.create(...)` raises `TypeError`; instantiate and call `.save()`. It also resizes the saved file in place when its height exceeds 700px.
+- `RoutePhoto.save()` resizes the saved file in place when its height exceeds 700px.
 - Logout is a plain GET link, which Django 5 no longer supports; this matters if the `<5.0` pin is lifted.
 - Tests that upload files must override `MEDIA_ROOT`, as `RouteTests.setUp` does, to keep them out of the real `media/` folder.

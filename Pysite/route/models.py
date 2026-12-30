@@ -61,10 +61,10 @@ class RoutePhoto(models.Model):
     comment = models.CharField(max_length=200, help_text="Give a comment")
     image = models.ImageField(upload_to='images/%Y/%m/%d/')
 
-    def save(self):
+    def save(self, *args, **kwargs):
         # Resizing the image, for less storage usage
 
-        super().save() # Save image first
+        super().save(*args, **kwargs) # Save image first
 
         img = Image.open(self.image.path) # Open using self
 
@@ -76,6 +76,6 @@ class RoutePhoto(models.Model):
     def __str__(self):
         return self.comment
 
-    class meta:
+    class Meta:
         ordering = ['comment']
     

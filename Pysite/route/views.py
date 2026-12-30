@@ -67,7 +67,6 @@ def RouteListByTypeView (request, sel, pk):
     """ View function to list the routes by type """
     context = {}
     # Select the routes
-    print(sel)
     if sel == 1:
         route_text = 'All available routes'
         route_list = Route.objects.all()
@@ -233,7 +232,6 @@ def AddImage(request, pk):
 
         # Create a form instance and populate it with data from the request (binding)
         form = AddImageForm(request.POST, request.FILES)
-        print (form)
 
         # Check if the form is valid
         if form.is_valid():
@@ -285,7 +283,6 @@ def RouteMapAll(request):
 
     for hike in routes:
 
-        print (hike.type)
         if hike.type.name == "Trage Tocht":
             color = "blue"
         else:
